@@ -66,14 +66,14 @@ Build the SQLite store, the seed from `data/`, and the read operations: `list_cl
 
 Add `start_claim`, `decide_claim`, `pay_claim`, `sign_off_claim`, `add_step` and `list_steps`, with the status changes described above. The €1,000 limit comes from `data/company.json`.
 
-- [ ] `start_claim` moves a waiting claim to `in_progress`. It works on an in-progress claim too, so a failed run can be retried. It returns 409 on a decided claim
-- [ ] `decide_claim` with `approve` and a payout of €420 moves the claim to `decided`. With a payout of 1250 it moves it to `awaiting_signoff`
-- [ ] `decide_claim` rejects a payout above 0 on a decline or referral, an approval with a payout of 0, and an unknown decision (422)
-- [ ] `pay_claim` on an approved 1250 claim without sign-off returns 403 and records no payment. This is the spec's rule, tested directly
-- [ ] `pay_claim` returns 409 for an amount that differs from the approved payout, a claim that isn't approved, and a claim that's already paid
-- [ ] `sign_off_claim` with `HND-01` on an `awaiting_signoff` claim records the handler, pays 1250 and moves the claim to `decided`. With an unknown handler it returns 404, and on any other status 409
-- [ ] `add_step` and `list_steps` round-trip steps in order, with their time and thread id
-- [ ] `npm run check:python` passes with coverage at or above 80%
+- [x] `start_claim` moves a waiting claim to `in_progress`. It works on an in-progress claim too, so a failed run can be retried. It returns 409 on a decided claim
+- [x] `decide_claim` with `approve` and a payout of €420 moves the claim to `decided`. With a payout of 1250 it moves it to `awaiting_signoff`
+- [x] `decide_claim` rejects a payout above 0 on a decline or referral, an approval with a payout of 0, and an unknown decision (422)
+- [x] `pay_claim` on an approved 1250 claim without sign-off returns 403 and records no payment. This is the spec's rule, tested directly
+- [x] `pay_claim` returns 409 for an amount that differs from the approved payout, a claim that isn't approved, and a claim that's already paid
+- [x] `sign_off_claim` with `HND-01` on an `awaiting_signoff` claim records the handler, pays 1250 and moves the claim to `decided`. With an unknown handler it returns 404, and on any other status 409
+- [x] `add_step` and `list_steps` round-trip steps in order, with their time and thread id
+- [x] `npm run check:python` passes with coverage at or above 80%
 
 ### Phase 3: The UnderCover Agent
 

@@ -5,6 +5,9 @@ The claims pilot, being built from `docs/PLAN.md`.
 ## Built
 
 - `backend/`: FastAPI on SQLite. On first use it seeds `backend/undercover.db` from `data/`, never from `data/evals/` or `data/security/`. It serves the queue in order, each claim in full, policies with their plan and add-ons, a customer's claim history without contact details, the policy wording, the agent's instructions (`backend/instructions.md`) and the handlers.
+  - A claim moves from `waiting` to `in_progress` (`start_claim`), then to `decided`, or to `awaiting_signoff` when the agent approves a payout over €1.000,00 (`decide_claim`).
+  - `pay_claim` pays an approved claim exactly its payout. Over the limit it refuses with 403 until a handler signs off. `sign_off_claim` records the handler, pays the payout and moves the claim to `decided`.
+  - `add_step` and `list_steps` record and list what the agent does on a claim.
 - `agent/`: still the hello-world skeleton.
 - `dashboard/`: still the hello-world page.
 

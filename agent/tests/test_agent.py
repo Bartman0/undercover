@@ -74,8 +74,15 @@ def test_run_approves_and_pays():
         "decide_claim",
         "pay_claim",
     ]
-    results = [s["text"] for s in steps if s["kind"] == "tool_result"]
-    assert results[0].startswith("get_claim: {")
+    results = sorted(s["text"] for s in steps if s["kind"] == "tool_result")
+    assert [r.split(":")[0] for r in results] == [
+        "decide_claim",
+        "get_claim",
+        "get_claim_history",
+        "get_policy",
+        "pay_claim",
+    ]
+    assert all(": {" in r for r in results)
     assert (steps[-1]["kind"], steps[-1]["text"]) == (
         "message",
         "Approved and paid 420.",

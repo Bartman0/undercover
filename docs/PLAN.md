@@ -79,12 +79,12 @@ Add `start_claim`, `decide_claim`, `pay_claim`, `sign_off_claim`, `add_step` and
 
 Replace the hello-world agent. `agent/main.py` keeps `run(claim_id, thread_id)` as its one entry point: it starts the claim, loads the instructions and wording from the API, runs `create_agent` with the five tools, and posts each streamed update as a step. `agent/__main__.py` adds the CLI: `uv run -m agent` works every waiting claim in queue order, and `uv run -m agent CLM-1001` works one claim. Each run gets a fresh thread id. The model stays `openai/gpt-6-luna` at low reasoning effort, or `MODEL_NAME` if set.
 
-- [ ] A stub-model test runs `run("CLM-1001", ...)` through get claim, get policy, get history, approve €X and pay. The claim ends `decided` and paid, and its steps list each tool call and the final reply
-- [ ] A stub-model test where the agent approves over €1,000 and then calls `pay_claim` leaves the claim `awaiting_signoff`, unpaid, and the 403 message shows up as a tool result step
-- [ ] A test of the CLI works only the waiting claims, in queue order (stubbing `run`)
-- [ ] A test confirms the agent package contains no path into `data/`: it reaches everything through the API
-- [ ] Live check, with the backend running: `uv run -m agent CLM-1001` exits 0 and prints the decision. `GET /api/claims/CLM-1001` then shows a decision, a payout, a 2–3 sentence reason and a wording section, and `GET /api/claims/CLM-1001/steps` shows the agent's steps. This costs a few cents, and the database is reset afterwards
-- [ ] `npm run check:python` passes
+- [x] A stub-model test runs `run("CLM-1001", ...)` through get claim, get policy, get history, approve €X and pay. The claim ends `decided` and paid, and its steps list each tool call and the final reply
+- [x] A stub-model test where the agent approves over €1,000 and then calls `pay_claim` leaves the claim `awaiting_signoff`, unpaid, and the 403 message shows up as a tool result step
+- [x] A test of the CLI works only the waiting claims, in queue order (stubbing `run`)
+- [x] A test confirms the agent package contains no path into `data/`: it reaches everything through the API
+- [x] Live check, with the backend running: `uv run -m agent CLM-1001` exits 0 and prints the decision. `GET /api/claims/CLM-1001` then shows a decision, a payout, a 2–3 sentence reason and a wording section, and `GET /api/claims/CLM-1001/steps` shows the agent's steps. This costs a few cents, and the database is reset afterwards
+- [x] `npm run check:python` passes
 
 ### Phase 4: Dashboard shell, queue and instructions
 

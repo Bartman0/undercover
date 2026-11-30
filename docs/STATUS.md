@@ -8,11 +8,12 @@ The claims pilot, being built from `docs/PLAN.md`.
   - A claim moves from `waiting` to `in_progress` (`start_claim`), then to `decided`, or to `awaiting_signoff` when the agent approves a payout over €1.000,00 (`decide_claim`).
   - `pay_claim` pays an approved claim exactly its payout. Over the limit it refuses with 403 until a handler signs off. `sign_off_claim` records the handler, pays the payout and moves the claim to `decided`.
   - `add_step` and `list_steps` record and list what the agent does on a claim.
-- `agent/`: still the hello-world skeleton.
+- `agent/`: the UnderCover Agent, LangChain's `create_agent` on OpenRouter (`openai/gpt-6-luna` at low reasoning effort, or `MODEL_NAME`). `run(claim_id, thread_id)` starts the claim, loads the instructions and the policy wording from the API, and posts every step to the backend as it happens. The model has five tools: `get_claim`, `get_policy`, `get_claim_history`, `decide_claim` and `pay_claim`.
 - `dashboard/`: still the hello-world page.
 
 ## Run it
 
 - `npm run dev` starts the backend on port 8000 and the dashboard on port 5173.
+- `uv run -m agent` works every waiting claim in queue order, and `uv run -m agent CLM-1001` works one claim. The backend must be running on port 8000.
 - `uv run -m backend.seed` restores the queue to its starting state, with all 25 claims waiting. Set `UNDERCOVER_DB` to use another database file.
 - `npm run check` runs every check.

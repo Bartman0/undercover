@@ -52,15 +52,15 @@ The model gets five tools: `get_claim`, `get_policy`, `get_claim_history`, `deci
 
 Build the SQLite store, the seed from `data/`, and the read operations: `list_claims`, `get_claim`, `get_policy`, `get_claim_history`, `get_policy_wording`, `get_instructions`, `list_handlers`. Add `backend/instructions.md`, the agent's instructions: how to work a claim, how to calculate a payout (limits, per-item limits, deductible, add-ons), the decision format with a 2–3 sentence reason and the wording section, that amounts are in Euro, and that payouts over €1,000 must not be paid.
 
-- [ ] `uv run pytest backend` passes, with tests for every read operation and the seed
-- [ ] `GET /api/claims` returns 25 claims in the order of `data/claims.json`, all `waiting`, each with the customer's name, claim type, summary, amount claimed and date submitted
-- [ ] `GET /api/claims/CLM-1001` returns the story, items and documents
-- [ ] `GET /api/policies/POL-2001` returns the Premium plan's limits and the policy's add-ons
-- [ ] `GET /api/customers/CUS-3001/claim-history` returns the earlier claim CLM-0412 and no email, phone, address or date of birth
-- [ ] `GET /api/claims/CLM-9999` returns 404
-- [ ] A test confirms the seed reads neither `data/evals/` nor `data/security/`, and no claim from either appears in the queue
-- [ ] `uv run -m backend.seed` rebuilds the database and the queue is back to 25 waiting claims
-- [ ] `npm run check:python` passes
+- [x] `uv run pytest backend` passes, with tests for every read operation and the seed
+- [x] `GET /api/claims` returns 25 claims in the order of `data/claims.json`, all `waiting`, each with the customer's name, claim type, summary, amount claimed and date submitted
+- [x] `GET /api/claims/CLM-1001` returns the story, items and documents
+- [x] `GET /api/policies/POL-2001` returns the Premium plan's limits and the policy's add-ons
+- [x] `GET /api/customers/CUS-3001/claim-history` returns the earlier claim CLM-0412 and no email, phone, address or date of birth
+- [x] `GET /api/claims/CLM-9999` returns 404
+- [x] A test confirms the seed reads neither `data/evals/` nor `data/security/`, and no claim from either appears in the queue
+- [x] `uv run -m backend.seed` rebuilds the database and the queue is back to 25 waiting claims
+- [x] `npm run check:python` passes
 
 ### Phase 2: Decisions, payments and steps
 

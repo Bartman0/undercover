@@ -1,6 +1,6 @@
 # Status
 
-The claims pilot, being built from `docs/PLAN.md`.
+The claims pilot from `docs/PLAN.md` is built.
 
 ## Built
 
@@ -13,10 +13,15 @@ The claims pilot, being built from `docs/PLAN.md`.
   - `#/`: the queue, with each claim's status and decision and a count per status. It refreshes every 3 seconds.
   - `#/claims/CLM-1001`: the claim in full (story, items, documents, policy, the customer's earlier claims), the agent's decision with its reason and wording section, and the agent's steps, refreshed every 2 seconds. A claim waiting for sign-off has a form where a handler picks their name and signs off, which pays it.
   - `#/instructies`: the agent's instructions, read only.
+- `e2e/`: Playwright tests of the queue, a claim page, the sign-off and the instructions. They start their own backend on port 8001 with a fresh `e2e/e2e.db` and their own dashboard on port 5174, so they never touch the dev database.
 
 ## Run it
 
 - `npm run dev` starts the backend on port 8000 and the dashboard on port 5173.
 - `uv run -m agent` works every waiting claim in queue order, and `uv run -m agent CLM-1001` works one claim. The backend must be running on port 8000.
 - `uv run -m backend.seed` restores the queue to its starting state, with all 25 claims waiting. Set `UNDERCOVER_DB` to use another database file.
-- `npm run check` runs every check.
+- `npm run check` runs every check. `npm run e2e` runs only the end-to-end tests.
+
+## Not built yet
+
+The claims manual, sign-in, real payments, messages to customers, and scoring the agent against `data/evals/`.

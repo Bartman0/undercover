@@ -111,13 +111,13 @@ The claim page shows the claim in full: story, items, documents, the policy and 
 
 Give Playwright its own backend on a separate port with a fresh temporary database, so the e2e tests never touch the dev database and never reuse a running dev server. The dashboard's proxy target comes from an environment variable for this. The e2e tests set up claim states through the API, not with a model. Update `docs/STATUS.md` with what's built and every command.
 
-- [ ] E2E: the queue shows 25 claims and opens a claim's page
-- [ ] E2E: a claim given an over-limit approval through the API shows "Wacht op akkoord". Signing off in the dashboard moves it to "Besloten" and paid
-- [ ] E2E: a claim that has steps posted through the API shows them on its page
-- [ ] E2E: the instructions page shows the agent's instructions
-- [ ] `docs/STATUS.md` lists what's built and how to run it: `npm run dev`, `uv run -m agent`, `uv run -m agent CLM-1001`, `uv run -m backend.seed`, `npm run check`
-- [ ] The old hello-world tests are replaced or merged, with no stale tests left
-- [ ] `npm run check` passes in full
+- [x] E2E: the queue shows 25 claims and opens a claim's page
+- [x] E2E: a claim given an over-limit approval through the API shows "Wacht op akkoord". Signing off in the dashboard moves it to "Besloten" and paid
+- [x] E2E: a claim that has steps posted through the API shows them on its page
+- [x] E2E: the instructions page shows the agent's instructions
+- [x] `docs/STATUS.md` lists what's built and how to run it: `npm run dev`, `uv run -m agent`, `uv run -m agent CLM-1001`, `uv run -m backend.seed`, `npm run check`
+- [x] The old hello-world tests are replaced or merged, with no stale tests left
+- [x] `npm run check` passes in full
 
 ## Not in this plan
 

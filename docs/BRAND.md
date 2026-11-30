@@ -2,11 +2,11 @@
 
 ## Fonts
 
-From Google Fonts:
+From macOS Fonts:
 
-- **Headings and body**: Instrument Sans
-- **Accent (a tagline or a quote)**: Instrument Serif
-- **Code, numbers and identifiers**: JetBrains Mono
+- **Headings and body**: Poppins Regular
+- **Accent (a tagline or a quote)**: Poppins Italic
+- **Code, numbers and identifiers**: Hack Mono
 
 ## Colors
 
@@ -34,4 +34,4 @@ Panels are rounded with no outline. Sea Green and Marigold are too bright for sm
 
 ## Tone
 
-Plain business English in US spelling. Short labels, no jargon and no exclamation marks. Money is in US dollars, such as $1,250.00.
+Plain business Dutch. Short labels, no jargon and no exclamation marks. Money is in Euro, such as €1.250,00.

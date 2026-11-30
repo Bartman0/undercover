@@ -32,6 +32,7 @@ When the last phase is done, run `npm run check` and report the results.
 ## Rules
 
 - Add tests with each change. Tests never call a model; use a stub model.
+- Similar tests may be merged to a single broader test; delete old, stale, tests
 - Outside a plan, commit each change once you have checked it.
 - Run `npm run check` before you hand work over.
 - Never use `git commit --no-verify`.
@@ -39,4 +40,4 @@ When the last phase is done, run `npm run check` and report the results.
 - Keep `docs/STATUS.md` up to date.
 - Never push.
 - Don't open `data/evals/` unless you're asked to.
-- Everything must work on Windows: write `package.json` scripts as `uv run` commands or `.mjs` files.
+- Everything must work on macOS: write `package.json` scripts as `uv run` commands or `.mjs` files.

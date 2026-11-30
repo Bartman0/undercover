@@ -1,0 +1,315 @@
+:root {
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --ink: #073b4c;
+  --muted: #4d6f7a;
+  --sunken: #f0f4f5;
+  --sea-green: #06d6a0;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --raspberry: #ef476f;
+  --midnight: #073b4c;
+  --link: #0a7a5c;
+  --sans: "Poppins", system-ui, sans-serif;
+  --mono: "Hack Nerd Font Mono", "Hack", ui-monospace, monospace;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #04232e;
+    --panel: #000000;
+    --ink: #cdd8db;
+    --muted: #8fa9b1;
+    --sunken: #04232e;
+    --link: #5ce8c2;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 400;
+  line-height: 1.25;
+  margin: 0 0 0.75rem;
+}
+
+h1 {
+  font-size: 1.6rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+}
+
+h3 {
+  font-size: 1rem;
+  margin-top: 1.25rem;
+  color: var(--muted);
+}
+
+a {
+  color: var(--link);
+}
+
+em {
+  font-style: italic;
+}
+
+.mono,
+time,
+pre {
+  font-family: var(--mono);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.top {
+  display: flex;
+  align-items: baseline;
+  gap: 2rem;
+  padding: 1.25rem 2rem;
+}
+
+.brand {
+  color: var(--ink);
+  font-size: 1.4rem;
+  text-decoration: none;
+}
+
+.top nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+main {
+  padding: 0 2rem 2rem;
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.title h1 {
+  margin: 0;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (width < 1000px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  text-align: left;
+  font-weight: 400;
+  color: var(--muted);
+  padding: 0.5rem;
+}
+
+td {
+  padding: 0.5rem;
+  vertical-align: top;
+}
+
+tbody tr:nth-child(odd) {
+  background: var(--sunken);
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.total td {
+  background: var(--panel);
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+
+dt {
+  color: var(--muted);
+}
+
+dd {
+  margin: 0;
+}
+
+details {
+  margin: 0.25rem 0;
+}
+
+summary {
+  cursor: pointer;
+}
+
+pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: var(--sunken);
+  border-radius: 8px;
+  padding: 1rem;
+  font-size: 0.85rem;
+}
+
+.instructions {
+  font-size: 0.95rem;
+}
+
+.chip {
+  display: inline-block;
+  padding: 0.1rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  color: var(--midnight);
+}
+
+.status-decided,
+.decision-approve {
+  background: var(--sea-green);
+}
+
+.status-in_progress,
+.decision-refer {
+  background: var(--marigold);
+}
+
+.status-awaiting_signoff {
+  background: var(--coral);
+}
+
+.status-waiting {
+  background: var(--cerulean);
+  color: #ffffff;
+}
+
+.decision-decline {
+  background: var(--raspberry);
+  color: #ffffff;
+}
+
+.counts {
+  display: flex;
+  gap: 1.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.25rem;
+}
+
+.counts li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.decision {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.amount {
+  font-size: 1.4rem;
+}
+
+.signoff {
+  background: var(--sunken);
+  border-radius: 12px;
+  padding: 1rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.signoff p {
+  margin: 0;
+}
+
+select,
+button {
+  font: inherit;
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+}
+
+button {
+  background: var(--sea-green);
+  color: var(--midnight);
+  border: none;
+  cursor: pointer;
+  justify-self: start;
+}
+
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.step p {
+  margin: 0.25rem 0 0;
+  word-break: break-word;
+}
+
+.step-kind {
+  color: var(--muted);
+}
+
+.step time {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.step.tool_call p {
+  font-size: 0.85rem;
+}
+
+td.mono,
+td .mono {
+  white-space: nowrap;
+}

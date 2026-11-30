@@ -90,22 +90,22 @@ Replace the hello-world agent. `agent/main.py` keeps `run(claim_id, thread_id)` 
 
 Build the dashboard's look from `docs/BRAND.md`. The fonts are the ones installed on macOS, so nothing is downloaded: Poppins for headings and body, Poppins Italic for accents, and Hack (`"Hack Nerd Font Mono", "Hack", monospace`) for amounts and ids. Then the palette as CSS variables, light and dark mode from the system setting, and rounded panels without outlines. Labels in Dutch. Amounts in the Dutch format from the brand guide, such as €1.250,00, from one shared formatter built on `Intl.NumberFormat("nl-NL")` with the space after the € removed to match the guide. Navigation uses simple hash routes (`#/`, `#/claims/CLM-1001`, `#/instructies`) rather than a router library. The queue page shows every claim with its status chip and a count per status, and refreshes every few seconds. The instructions page shows the agent's instructions, read only.
 
-- [ ] Vitest: the queue renders the claims from a mocked `list_claims`, with the right Dutch status labels and counts. Clicking a claim navigates to `#/claims/<id>`
-- [ ] Vitest: the instructions page shows the text from `get_instructions` and has no editable field
-- [ ] Vitest: amounts are formatted as €1.250,00, and €420 as €420,00
-- [ ] In the browser (Playwright MCP, or a screenshot from Playwright if the MCP server isn't connected): the queue shows 25 waiting claims, in both light and dark mode, with the brand colours, and the computed font is Poppins for text and Hack for amounts
-- [ ] `npm run check:ts` passes with coverage at or above 80%, strict TypeScript, no `any`
+- [x] Vitest: the queue renders the claims from a mocked `list_claims`, with the right Dutch status labels and counts. Clicking a claim navigates to `#/claims/<id>`
+- [x] Vitest: the instructions page shows the text from `get_instructions` and has no editable field
+- [x] Vitest: amounts are formatted as €1.250,00, and €420 as €420,00
+- [x] In the browser (Playwright MCP, or a screenshot from Playwright if the MCP server isn't connected): the queue shows 25 waiting claims, in both light and dark mode, with the brand colours, and the computed font is Poppins for text and Hack for amounts
+- [x] `npm run check:ts` passes with coverage at or above 80%, strict TypeScript, no `any`
 
 ### Phase 5: Claim detail, live steps and sign-off
 
 The claim page shows the claim in full: story, items, documents, the policy and plan, and the customer's earlier claims. Then the decision: approve, decline or refer, the payout, the reason and the wording section, and whether it's paid and who signed it off. The agent's steps appear as a timeline that polls every two seconds while the claim is in progress. On an `awaiting_signoff` claim a handler picks their name and signs off, which pays the claim.
 
-- [ ] Vitest: a decided claim shows its decision, payout, reason and wording section
-- [ ] Vitest: an in-progress claim shows its steps, and new steps appear on the next poll
-- [ ] Vitest: an `awaiting_signoff` claim shows the sign-off control. Signing off as a handler calls `sign_off_claim` and the page then shows the claim as decided and paid
-- [ ] Vitest: a waiting claim shows no decision and no sign-off control
-- [ ] In the browser: after the live run in Phase 3 (or a decision posted through the API), CLM-1001's page shows the decision and the steps
-- [ ] `npm run check:ts` passes
+- [x] Vitest: a decided claim shows its decision, payout, reason and wording section
+- [x] Vitest: an in-progress claim shows its steps, and new steps appear on the next poll
+- [x] Vitest: an `awaiting_signoff` claim shows the sign-off control. Signing off as a handler calls `sign_off_claim` and the page then shows the claim as decided and paid
+- [x] Vitest: a waiting claim shows no decision and no sign-off control
+- [x] In the browser: after the live run in Phase 3 (or a decision posted through the API), CLM-1001's page shows the decision and the steps
+- [x] `npm run check:ts` passes
 
 ### Phase 6: End-to-end tests and handover
 

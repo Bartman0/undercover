@@ -110,7 +110,10 @@ def steps(message: BaseMessage) -> list[tuple[str, str]]:
     found = [("message", str(message.text))] if message.text else []
     if isinstance(message, AIMessage):
         found += [
-            ("tool_call", f"{call['name']}({json.dumps(call['args'])})")
+            (
+                "tool_call",
+                f"{call['name']}({json.dumps(call['args'], ensure_ascii=False)})",
+            )
             for call in message.tool_calls
         ]
     return found

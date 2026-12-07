@@ -109,14 +109,14 @@ Add the `runs` table, with each run's to-do list stored on it as JSON because th
 
 Rework `agent/main.py` into the claim agent: the three lookup tools, no wording in the prompt, the claim instructions from the API, `ModelRetryMiddleware` and `ModelCallLimitMiddleware`, and `read` steps. `work_claim(claim_id, llm)` starts the claim, runs a claim agent on a fresh thread, sends the claim through `fail_claim` if the agent raises or ends without a decision, and returns the one-line report. The default model becomes `deepseek/deepseek-v4.1-flash` at low reasoning effort, and `MODEL_NAME` still overrides it. Write `backend/instructions/claim.md` in full from the wording and the manual. `uv run -m agent CLM-1001` works through `work_claim`.
 
-- [ ] Stub-model test: the claim agent calls `list_sections`, `read_section` on the wording and on the manual, then decides and pays. The claim is decided and paid, the report is `CLM-1001: approve €420.00, paid`, and the steps include two `read` steps naming the sections
-- [ ] Stub-model test: a model that raises leaves the claim `waiting` with one `error` step, and the report says it failed and went back in the queue. A second failure leaves it `for_handler`
-- [ ] Stub-model test: an agent that ends without deciding counts as a failure, so the claim isn't left in progress
-- [ ] Stub-model test: `work_claim` on a decided claim reports that it is already decided and calls no model
-- [ ] The system prompt holds the claim instructions and no section of the wording or the manual
-- [ ] `model()` defaults to `deepseek/deepseek-v4.1-flash` with low reasoning effort, and `MODEL_NAME` overrides it
-- [ ] The agent package still has no path into `data/` (existing test)
-- [ ] `npm run check:python` passes
+- [x] Stub-model test: the claim agent calls `list_sections`, `read_section` on the wording and on the manual, then decides and pays. The claim is decided and paid, the report is `CLM-1001: approve €420.00, paid`, and the steps include two `read` steps naming the sections
+- [x] Stub-model test: a model that raises leaves the claim `waiting` with one `error` step, and the report says it failed and went back in the queue. A second failure leaves it `for_handler`
+- [x] Stub-model test: an agent that ends without deciding counts as a failure, so the claim isn't left in progress
+- [x] Stub-model test: `work_claim` on a decided claim reports that it is already decided and calls no model
+- [x] The system prompt holds the claim instructions and no section of the wording or the manual
+- [x] `model()` defaults to `deepseek/deepseek-v4.1-flash` with low reasoning effort, and `MODEL_NAME` overrides it
+- [x] The agent package still has no path into `data/` (existing test)
+- [x] `npm run check:python` passes
 
 ### Phase 4: The queue agent
 

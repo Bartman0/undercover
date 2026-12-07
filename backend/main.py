@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from backend.documents import DOCUMENTS, all_sections, search, sections
 from backend.store import connect, load, record, records
@@ -27,6 +27,11 @@ STATE = (
     "paid_amount",
     "failures",
 )
+
+
+def now() -> str:
+    """The time now, as stored in the database."""
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def find(conn: sqlite3.Connection, kind: str, key: str) -> dict[str, Any]:
@@ -310,10 +315,77 @@ def insert_step(conn: sqlite3.Connection, claim_id: str, step: Step) -> dict[str
             step.thread_id,
             step.kind,
             step.text,
-            datetime.now(UTC).isoformat(timespec="seconds"),
+            now(),
         ),
     )
     row = conn.execute(
         "SELECT * FROM steps WHERE step_id = ?", (cursor.lastrowid,)
     ).fetchone()
     return dict(row)
+
+
+class Run(BaseModel):
+    cap: int = Field(ge=1)
+
+
+class Todo(BaseModel):
+    content: str
+    status: Literal["to_do", "in_progress", "done", "for_handler"]
+
+
+class Todos(BaseModel):
+    todos: list[Todo]
+
+
+class Summary(BaseModel):
+    summary: str
+
+
+def find_run(conn: sqlite3.Connection, run_id: int) -> dict[str, Any]:
+    """Return one run with its to-do list, or raise 404."""
+    row = conn.execute("SELECT * FROM runs WHERE run_id = ?", (run_id,)).fetchone()
+    if row is None:
+        raise HTTPException(404, f"No run {run_id}")
+    return dict(row) | {"todos": json.loads(row["todos"])}
+
+
+@app.post("/api/runs", operation_id="start_run")
+def start_run(run: Run) -> dict[str, Any]:
+    """Start a run of the queue that works at most `cap` claims."""
+    with connect() as conn:
+        cursor = conn.execute(
+            "INSERT INTO runs (cap, started_at) VALUES (?, ?)", (run.cap, now())
+        )
+        return find_run(conn, cursor.lastrowid or 0)
+
+
+@app.get("/api/runs/current", operation_id="get_current_run")
+def get_current_run() -> dict[str, Any] | None:
+    """Get the latest run with its to-do list and summary, or null before the first."""
+    with connect() as conn:
+        row = conn.execute("SELECT MAX(run_id) FROM runs").fetchone()
+        return None if row[0] is None else find_run(conn, row[0])
+
+
+@app.put("/api/runs/{run_id}/todos", operation_id="write_todos")
+def write_todos(run_id: int, todos: Todos) -> dict[str, Any]:
+    """Replace a run's to-do list."""
+    with connect() as conn:
+        find_run(conn, run_id)
+        conn.execute(
+            "UPDATE runs SET todos = ? WHERE run_id = ?",
+            (json.dumps([t.model_dump() for t in todos.todos]), run_id),
+        )
+        return find_run(conn, run_id)
+
+
+@app.post("/api/runs/{run_id}/finish", operation_id="finish_run")
+def finish_run(run_id: int, summary: Summary) -> dict[str, Any]:
+    """Finish a run with a short summary for the handlers."""
+    with connect() as conn:
+        find_run(conn, run_id)
+        conn.execute(
+            "UPDATE runs SET summary = ?, finished_at = ? WHERE run_id = ?",
+            (summary.summary, now(), run_id),
+        )
+        return find_run(conn, run_id)

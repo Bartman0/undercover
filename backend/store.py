@@ -31,6 +31,14 @@ CREATE TABLE records (
     data TEXT NOT NULL,
     PRIMARY KEY (kind, id)
 );
+CREATE TABLE runs (
+    run_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cap INTEGER NOT NULL,
+    started_at TEXT NOT NULL,
+    finished_at TEXT,
+    summary TEXT,
+    todos TEXT NOT NULL DEFAULT '[]'
+);
 CREATE TABLE steps (
     step_id INTEGER PRIMARY KEY AUTOINCREMENT,
     claim_id TEXT NOT NULL,

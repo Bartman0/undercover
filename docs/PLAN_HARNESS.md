@@ -97,13 +97,13 @@ Add the section parser and the three document operations, the `failures` column,
 
 ### Phase 2: Runs and the to-do list in the backend
 
-Add the `runs` and `todos` tables and `start_run`, `write_todos`, `get_current_run` and `finish_run`.
+Add the `runs` table, with each run's to-do list stored on it as JSON because the agent always replaces the whole list, and `start_run`, `write_todos`, `get_current_run` and `finish_run`.
 
-- [ ] `start_run` with a cap of 5 returns a run id. `get_current_run` returns it with an empty list and no summary
-- [ ] `write_todos` replaces the list, in order. Each item's status must be `to_do`, `in_progress`, `done` or `for_handler`, and any other status returns 422
-- [ ] `finish_run` stores the summary and the finish time
-- [ ] `get_current_run` always returns the latest run, and returns `null` before the first one
-- [ ] `npm run check:python` passes with coverage at or above 80%
+- [x] `start_run` with a cap of 5 returns a run id. `get_current_run` returns it with an empty list and no summary
+- [x] `write_todos` replaces the list, in order. Each item's status must be `to_do`, `in_progress`, `done` or `for_handler`, and any other status returns 422
+- [x] `finish_run` stores the summary and the finish time
+- [x] `get_current_run` always returns the latest run, and returns `null` before the first one
+- [x] `npm run check:python` passes with coverage at or above 80%
 
 ### Phase 3: The claim agent
 

@@ -13,7 +13,8 @@ it("routes between the queue, a claim and the instructions", async () => {
   mockApi({
     "GET /api/claims": [summary()],
     "GET /api/instructions": {
-      text: "# The UnderCover Agent\n\nWork the claim.",
+      queue: "# Running the queue\n\nWork the queue.",
+      claim: "# Working a claim\n\nWork the claim.",
     },
     ...claimRoutes(claim()),
   });
@@ -35,6 +36,13 @@ it("routes between the queue, a claim and the instructions", async () => {
     window.dispatchEvent(new HashChangeEvent("hashchange"));
   });
   expect(await screen.findByText(/Work the claim\./u)).toBeDefined();
+  expect(screen.getByText(/Work the queue\./u)).toBeDefined();
+  expect(
+    screen.getByRole("heading", { name: "De wachtrij afwerken" }),
+  ).toBeDefined();
+  expect(
+    screen.getByRole("heading", { name: "Een claim behandelen" }),
+  ).toBeDefined();
   expect(screen.getByText(/Alleen lezen/u)).toBeDefined();
   expect(screen.queryByRole("textbox")).toBeNull();
 });

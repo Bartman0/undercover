@@ -129,10 +129,8 @@ def record(claim_id: str, thread_id: str, message: BaseMessage) -> None:
 def run(claim_id: str, thread_id: str, llm: BaseChatModel | None = None) -> str:
     """Work one claim, record each step, and return the agent's final reply."""
     request("POST", f"/api/claims/{claim_id}/start").raise_for_status()
-    instructions = fetch("/api/instructions")["text"]
-    wording = fetch("/api/policy-wording")["text"]
     agent = create_agent(
-        llm or model(), tools=TOOLS, system_prompt=f"{instructions}\n\n{wording}"
+        llm or model(), tools=TOOLS, system_prompt=fetch("/api/instructions")["claim"]
     )
     reply = ""
     for update in agent.stream(

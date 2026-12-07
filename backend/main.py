@@ -9,13 +9,14 @@ from typing import Any, Literal
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from backend.store import DATA, connect, load, record, records
+from backend.documents import DOCUMENTS, all_sections, search, sections
+from backend.store import connect, load, record, records
 
 app = FastAPI(title="UnderCover")
 
-INSTRUCTIONS = Path(__file__).with_name("instructions.md")
-POLICY_WORDING = DATA / "policy_wording.md"
+INSTRUCTIONS = Path(__file__).with_name("instructions")
 PAYOUT_LIMIT: float = load("company.json")["payout_approval_limit"]
+MAX_FAILURES = 2
 STATE = (
     "status",
     "decision",
@@ -24,6 +25,7 @@ STATE = (
     "policy_section",
     "signed_off_by",
     "paid_amount",
+    "failures",
 )
 
 
@@ -111,16 +113,35 @@ def get_claim_history(customer_id: str) -> dict[str, Any]:
     }
 
 
-@app.get("/api/policy-wording", operation_id="get_policy_wording")
-def get_policy_wording() -> dict[str, str]:
-    """Get the policy wording, the contract with the customer."""
-    return {"text": POLICY_WORDING.read_text()}
+@app.get("/api/documents/sections", operation_id="list_sections")
+def list_sections() -> list[dict[str, Any]]:
+    """List the sections of the policy wording and the claims manual, with topics."""
+    return [{k: v for k, v in s.items() if k != "text"} for s in all_sections()]
+
+
+@app.get("/api/documents/search", operation_id="search_documents")
+def search_documents(query: str) -> list[dict[str, Any]]:
+    """Find the sections of the wording and the manual that hold every word."""
+    return search(query)
+
+
+@app.get("/api/documents/{document}/sections/{section}", operation_id="read_section")
+def read_section(document: str, section: str) -> dict[str, Any]:
+    """Read one section of the policy wording or the claims manual in full."""
+    if document not in DOCUMENTS:
+        raise HTTPException(404, f"No document {document}: use wording or manual")
+    found = [s for s in sections(document) if s["section"] == section]
+    if not found:
+        raise HTTPException(404, f"No section {section} in the {document}")
+    return {k: v for k, v in found[0].items() if k != "topics"}
 
 
 @app.get("/api/instructions", operation_id="get_instructions")
 def get_instructions() -> dict[str, str]:
-    """Get the UnderCover Agent's instructions."""
-    return {"text": INSTRUCTIONS.read_text()}
+    """Get the agent's instructions for running the queue and working a claim."""
+    return {
+        name: (INSTRUCTIONS / f"{name}.md").read_text() for name in ("queue", "claim")
+    }
 
 
 @app.get("/api/handlers", operation_id="list_handlers")
@@ -147,18 +168,48 @@ class SignOff(BaseModel):
 
 class Step(BaseModel):
     thread_id: str
-    kind: Literal["message", "tool_call", "tool_result"]
+    kind: Literal["message", "tool_call", "tool_result", "read", "error"]
     text: str
+
+
+class Failure(BaseModel):
+    thread_id: str
+    reason: str
 
 
 @app.post("/api/claims/{claim_id}/start", operation_id="start_claim")
 def start_claim(claim_id: str) -> dict[str, Any]:
-    """Start work on a claim that is waiting or was left in progress."""
+    """Start work on a waiting claim."""
     with connect() as conn:
-        if find_claim(conn, claim_id)["status"] not in {"waiting", "in_progress"}:
-            raise HTTPException(409, f"Claim {claim_id} is already decided")
+        status = find_claim(conn, claim_id)["status"]
+        if status != "waiting":
+            raise HTTPException(409, f"Claim {claim_id} is {status}, not waiting")
         conn.execute(
             "UPDATE claims SET status = 'in_progress' WHERE claim_id = ?", (claim_id,)
+        )
+        return claim_json(find_claim(conn, claim_id))
+
+
+@app.post("/api/claims/{claim_id}/failure", operation_id="fail_claim")
+def fail_claim(claim_id: str, failure: Failure) -> dict[str, Any]:
+    """Record a failed try on a claim; after the second it waits for a handler."""
+    with connect() as conn:
+        claim = find_claim(conn, claim_id)
+        if claim["status"] != "in_progress":
+            raise HTTPException(409, f"Claim {claim_id} is not in progress")
+        failures = claim["failures"] + 1
+        conn.execute(
+            "UPDATE claims SET status = ?, failures = ? WHERE claim_id = ?",
+            (
+                "for_handler" if failures >= MAX_FAILURES else "waiting",
+                failures,
+                claim_id,
+            ),
+        )
+        insert_step(
+            conn,
+            claim_id,
+            Step(thread_id=failure.thread_id, kind="error", text=failure.reason),
         )
         return claim_json(find_claim(conn, claim_id))
 
@@ -246,18 +297,23 @@ def add_step(claim_id: str, step: Step) -> dict[str, Any]:
     """Record one step the agent took on a claim."""
     with connect() as conn:
         find_claim(conn, claim_id)
-        cursor = conn.execute(
-            "INSERT INTO steps (claim_id, thread_id, kind, text, created_at)"
-            " VALUES (?, ?, ?, ?, ?)",
-            (
-                claim_id,
-                step.thread_id,
-                step.kind,
-                step.text,
-                datetime.now(UTC).isoformat(timespec="seconds"),
-            ),
-        )
-        row = conn.execute(
-            "SELECT * FROM steps WHERE step_id = ?", (cursor.lastrowid,)
-        ).fetchone()
-        return dict(row)
+        return insert_step(conn, claim_id, step)
+
+
+def insert_step(conn: sqlite3.Connection, claim_id: str, step: Step) -> dict[str, Any]:
+    """Store one step on a claim and return it."""
+    cursor = conn.execute(
+        "INSERT INTO steps (claim_id, thread_id, kind, text, created_at)"
+        " VALUES (?, ?, ?, ?, ?)",
+        (
+            claim_id,
+            step.thread_id,
+            step.kind,
+            step.text,
+            datetime.now(UTC).isoformat(timespec="seconds"),
+        ),
+    )
+    row = conn.execute(
+        "SELECT * FROM steps WHERE step_id = ?", (cursor.lastrowid,)
+    ).fetchone()
+    return dict(row)

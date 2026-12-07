@@ -29,12 +29,43 @@ def sign_off(claim_id, handler_id="HND-01"):
     )
 
 
-def test_start_claim():
+def fail(claim_id, reason="The model timed out."):
+    return client.post(
+        f"/api/claims/{claim_id}/failure", json={"thread_id": "t1", "reason": reason}
+    )
+
+
+def test_start_claim_only_when_waiting():
     assert client.post("/api/claims/CLM-1001/start").json()["status"] == "in_progress"
-    assert client.post("/api/claims/CLM-1001/start").status_code == 200
-    decide("CLM-1001", "decline", 0)
     assert client.post("/api/claims/CLM-1001/start").status_code == 409
+    decide("CLM-1003", payout=1250)
+    assert client.post("/api/claims/CLM-1003/start").status_code == 409
+    decide("CLM-1004", "decline", 0)
+    assert client.post("/api/claims/CLM-1004/start").status_code == 409
     assert client.post("/api/claims/CLM-9999/start").status_code == 404
+
+
+def test_a_failed_claim_goes_back_then_waits_for_a_handler():
+    client.post("/api/claims/CLM-1001/start")
+    claim = fail("CLM-1001").json()
+    assert (claim["status"], claim["failures"]) == ("waiting", 1)
+    steps = client.get("/api/claims/CLM-1001/steps").json()
+    assert [(s["kind"], s["text"]) for s in steps] == [
+        ("error", "The model timed out.")
+    ]
+
+    assert fail("CLM-1001").status_code == 409
+    client.post("/api/claims/CLM-1001/start")
+    claim = fail("CLM-1001", "Ended without a decision.").json()
+    assert (claim["status"], claim["failures"]) == ("for_handler", 2)
+    assert client.post("/api/claims/CLM-1001/start").status_code == 409
+
+
+def test_a_decided_claim_cannot_be_sent_back():
+    decide("CLM-1002", "decline", 0)
+    assert fail("CLM-1002").status_code == 409
+    assert client.get("/api/claims/CLM-1002").json()["status"] == "decided"
+    assert fail("CLM-9999").status_code == 404
 
 
 def test_approve_under_the_limit_then_pay():

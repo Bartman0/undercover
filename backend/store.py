@@ -22,7 +22,8 @@ CREATE TABLE claims (
     reason TEXT,
     policy_section TEXT,
     signed_off_by TEXT,
-    paid_amount REAL
+    paid_amount REAL,
+    failures INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE records (
     kind TEXT NOT NULL,

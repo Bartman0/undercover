@@ -68,22 +68,50 @@ def test_claim_history_without_contact_details():
     assert client.get("/api/customers/CUS-0000/claim-history").status_code == 404
 
 
-def test_documents_and_handlers():
-    assert (
-        client.get("/api/policy-wording")
-        .json()["text"]
-        .startswith("# UnderCover Travel Insurance: Policy Wording")
-    )
-    assert (
-        client.get("/api/instructions")
-        .json()["text"]
-        .startswith("# The UnderCover Agent")
-    )
+def test_instructions_and_handlers():
+    instructions = client.get("/api/instructions").json()
+    assert instructions["queue"].startswith("# ")
+    assert instructions["claim"].startswith("# ")
+    assert client.get("/api/policy-wording").status_code == 404
     assert [h["handler_id"] for h in client.get("/api/handlers").json()] == [
         "HND-01",
         "HND-02",
         "HND-03",
     ]
+
+
+def test_list_sections():
+    found = client.get("/api/documents/sections").json()
+    numbers = {
+        document: [s["section"] for s in found if s["document"] == document]
+        for document in ("wording", "manual")
+    }
+    assert numbers == {
+        "wording": [str(n) for n in range(1, 13)],
+        "manual": [str(n) for n in range(1, 15)],
+    }
+    notes = next(s for s in found if (s["document"], s["section"]) == ("manual", "7"))
+    assert {"Wild animals", "Pre-existing conditions"} <= set(notes["topics"])
+    assert "text" not in notes
+
+
+def test_read_section():
+    section = client.get("/api/documents/manual/sections/9").json()
+    assert (section["name"], section["title"]) == ("Claims manual", "9. Repeat claims")
+    assert "third claim within any 12 month period" in section["text"]
+    assert client.get("/api/documents/manual/sections/99").status_code == 404
+    assert client.get("/api/documents/evals/sections/1").status_code == 404
+
+
+def test_search_documents():
+    found = client.get("/api/documents/search", params={"query": "wild animal"}).json()
+    assert [(s["document"], s["section"]) for s in found] == [("manual", "7")]
+    assert found[0]["lines"][0].startswith("**Wild animals.**")
+    meals = client.get(
+        "/api/documents/search", params={"query": "Meals receipts"}
+    ).json()
+    assert ("manual", "10") in [(s["document"], s["section"]) for s in meals]
+    assert client.get("/api/documents/search", params={"query": "zebra"}).json() == []
 
 
 def test_seed_keeps_evals_and_security_out(monkeypatch):

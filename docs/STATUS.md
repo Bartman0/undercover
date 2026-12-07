@@ -1,6 +1,6 @@
 # Status
 
-The claims pilot from `docs/PLAN.md` is built.
+The claims pilot from `docs/PLAN.md` is built. The harness from `docs/PLAN_HARNESS.md` is being built; its phases are ticked off there.
 
 ## Built
 

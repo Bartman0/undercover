@@ -148,12 +148,14 @@ The queue page gets a to-do list panel for the current run: when it started, the
 
 Update `docs/SPEC.md` (the manual is in, under the wording, and leaves "Not for now"), `docs/TECH_STACK.md` (two agents, the model, the middleware) and `docs/STATUS.md` (what's built, the new commands and statuses). Then reseed and run a capped trial on the default model. This costs a few cents.
 
-- [ ] `uv run -m backend.seed`, then `uv run -m agent --cap 5` with `npm run dev` running, exits 0 and prints five claims' reports and a summary
-- [ ] In the browser (Playwright MCP): the queue page's to-do list fills in and gets ticked off during the run, and ends with the summary. Five claims are decided, waiting for sign-off or for a handler, and the other 20 are still `waiting`
-- [ ] In the browser: each of the five claims' pages shows its steps and the sections it read
-- [ ] `GET /api/claims` confirms that no claim is left `in_progress`
-- [ ] `docs/SPEC.md`, `docs/TECH_STACK.md` and `docs/STATUS.md` describe the product as it now is
-- [ ] `npm run check` passes in full
+- [x] `uv run -m backend.seed`, then `uv run -m agent --cap 5` with `npm run dev` running, exits 0 and prints five claims' reports and a summary
+- [x] In the browser (Playwright screenshots, as the Playwright MCP server wasn't connected): the queue page's to-do list fills in and gets ticked off during the run, and ends with the summary. Five claims are decided, waiting for sign-off or for a handler, and the other 20 are still `waiting`
+- [x] In the browser: each of the five claims' pages shows its steps and the sections it read
+- [x] `GET /api/claims` confirms that no claim is left `in_progress`
+- [x] `docs/SPEC.md`, `docs/TECH_STACK.md` and `docs/STATUS.md` describe the product as it now is
+- [x] `npm run check` passes in full
+
+Result of the live run on 7 December 2026: five claims in 1 minute 44 seconds. CLM-1001 approved and paid €420.00, CLM-1008 approved €2,240.00 and CLM-1011 approved €1,150.00 (both waiting for sign-off), CLM-1018 referred for proof of value, and CLM-1010 declined. The other 20 claims stayed waiting. The queue agent marked the referral's to-do item `for_handler`, so the queue instructions now say that only a claim that failed twice is marked `for_handler`, and a decided claim, a referral included, is `done`.
 
 ## Not in this plan
 

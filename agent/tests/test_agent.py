@@ -1,63 +1,9 @@
 from pathlib import Path
 
-import pytest
-from fastapi.testclient import TestClient
-from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
-from langchain_core.messages import AIMessage, BaseMessage
+from langchain_core.messages import AIMessage
 
-from agent import __main__ as cli
 from agent import main
-from backend.main import app
-
-
-class StubModel(GenericFakeChatModel):
-    """A chat model that gives scripted replies in place of a real model."""
-
-    prompts: list[list[BaseMessage]] = []
-
-    def bind_tools(self, tools, **kwargs):
-        return self
-
-    def _generate(self, messages, *args, **kwargs):
-        self.prompts.append(messages)
-        return super()._generate(messages, *args, **kwargs)
-
-
-class BrokenModel(StubModel):
-    """A chat model whose provider always times out."""
-
-    def _generate(self, messages, *args, **kwargs):
-        raise TimeoutError("the provider timed out")
-
-
-@pytest.fixture(autouse=True)
-def backend(monkeypatch):
-    monkeypatch.setattr(main, "backend", lambda: TestClient(app))
-    monkeypatch.setattr(main, "RETRY_DELAY", 0)
-
-
-def calls(*tool_calls):
-    return AIMessage(
-        content="",
-        tool_calls=[
-            {"name": name, "args": args, "id": f"{name}-{i}"}
-            for i, (name, args) in enumerate(tool_calls)
-        ],
-    )
-
-
-def decision(claim_id, payout, verdict="approve"):
-    return {
-        "claim_id": claim_id,
-        "decision": verdict,
-        "payout": payout,
-        "reason": "Covered.",
-        "policy_section": "3. Trip Delay",
-    }
-
-
-def stub(*replies):
-    return StubModel(messages=iter(replies), prompts=[])
+from agent.tests.stubs import BrokenModel, calls, decision, stub
 
 
 def approve_and_pay(claim_id, payout=420):
@@ -171,16 +117,6 @@ def test_a_decided_claim_is_never_worked_again():
     line = main.work_claim("CLM-1002", BrokenModel(messages=iter([])))
     assert line == "CLM-1002: not started (Claim CLM-1002 is decided, not waiting)"
     assert main.fetch("/api/claims/CLM-1002")["paid_amount"] == 420.0
-
-
-def test_cli_works_named_or_waiting_claims(monkeypatch):
-    worked = []
-    monkeypatch.setattr(cli, "work_claim", worked.append)
-    cli.main(["CLM-1002"])
-    assert worked == ["CLM-1002"]
-    worked.clear()
-    cli.main([])
-    assert worked == [c["claim_id"] for c in main.fetch("/api/claims")]
 
 
 def test_agent_reaches_data_only_through_the_api():

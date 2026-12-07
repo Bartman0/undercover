@@ -28,6 +28,7 @@ DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash"
 MODEL_TIMEOUT = 120
 RETRY_DELAY = 1.0
 CLAIM_MODEL_CALLS = 30
+NOT_STARTED = "not started"
 
 
 def backend() -> httpx.Client:
@@ -248,7 +249,7 @@ def work_claim(claim_id: str, llm: BaseChatModel | None = None) -> str:
     thread_id = f"{claim_id}-{uuid.uuid4().hex[:8]}"
     started = request("POST", f"/api/claims/{claim_id}/start")
     if not started.is_success:
-        return f"{claim_id}: not started ({started.json()['detail']})"
+        return f"{claim_id}: {NOT_STARTED} ({started.json()['detail']})"
     problem = "ended without recording a decision"
     try:
         run(claim_id, thread_id, llm)
@@ -258,3 +259,10 @@ def work_claim(claim_id: str, llm: BaseChatModel | None = None) -> str:
     if claim["status"] == "in_progress":
         claim = fail(claim_id, thread_id, problem)
     return report(claim, problem)
+
+
+def recover() -> None:
+    """Send back to the queue any claim an interrupted run left in progress."""
+    for claim in fetch("/api/claims"):
+        if claim["status"] == "in_progress":
+            fail(claim["claim_id"], "recover", "left in progress by an interrupted run")

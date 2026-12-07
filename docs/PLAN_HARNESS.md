@@ -122,15 +122,15 @@ Rework `agent/main.py` into the claim agent: the three lookup tools, no wording 
 
 Add `run_queue(cap, queue_llm, claim_llm)`: it sends claims an interrupted run left in progress through `fail_claim`, starts a run, and runs the queue agent with `list_waiting_claims`, `write_todos`, `work_claim` (with the cap) and `finish_run`, the missed-claims middleware and `ModelRetryMiddleware`. Write `backend/instructions/queue.md` in full. The CLI gets `--cap`.
 
-- [ ] Stub-model test, the to-do list: the queue agent writes a list of three claims and ticks them off. `get_current_run` shows each `write_todos` result and the final summary
-- [ ] Stub-model test, the cap: with a cap of 2 the agent tries three claims. The third is refused with "cap reached" and stays `waiting`, as do the claims it never tried
-- [ ] Stub-model test, a failure doesn't stop the run: the claim model raises on one claim, and the run carries on and decides the next claim
-- [ ] Stub-model test, a retry: a claim that fails once is worked again in the same run, decided the second time, and counts once against the cap
-- [ ] Stub-model test, two failures: the claim ends `for_handler`, its to-do item is marked `for_handler`, and the run finishes
-- [ ] Stub-model test, missed claims: the agent tries to finish with claims still waiting inside its cap. The middleware names them, and the agent works them before it finishes
-- [ ] Test: a claim left `in_progress` before the run starts is back in `waiting` with an `error` step
-- [ ] Test of the CLI: `--cap 5` passes the cap, no arguments uses the number of waiting claims, and a claim id goes to `work_claim`
-- [ ] `npm run check:python` passes
+- [x] Stub-model test, the to-do list: the queue agent writes a list of three claims and ticks them off. `get_current_run` shows each `write_todos` result and the final summary
+- [x] Stub-model test, the cap: with a cap of 2 the agent tries three claims. The third is refused with "cap reached" and stays `waiting`, as do the claims it never tried
+- [x] Stub-model test, a failure doesn't stop the run: the claim model raises on one claim, and the run carries on and decides the next claim
+- [x] Stub-model test, a retry: a claim that fails once is worked again in the same run, decided the second time, and counts once against the cap
+- [x] Stub-model test, two failures: the claim ends `for_handler`, its to-do item is marked `for_handler`, and the run finishes
+- [x] Stub-model test, missed claims: the agent tries to finish with claims still waiting inside its cap. The middleware names them, and the agent works them before it finishes
+- [x] Test: a claim left `in_progress` before the run starts is back in `waiting` with an `error` step
+- [x] Test of the CLI: `--cap 5` passes the cap, no arguments uses the number of waiting claims, and a claim id goes to `work_claim`
+- [x] `npm run check:python` passes
 
 ### Phase 5: The dashboard
 

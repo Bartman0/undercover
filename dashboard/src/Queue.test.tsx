@@ -25,7 +25,9 @@ it("shows the queue with each claim's status and the counts", async () => {
         decision: "decline",
         payout: 0,
       }),
+      summary({ claim_id: "CLM-1005", status: "for_handler", failures: 2 }),
     ],
+    "GET /api/runs/current": null,
   });
   render(<Queue />);
 
@@ -37,6 +39,14 @@ it("shows the queue with each claim's status and the counts", async () => {
   expect(within(row).getByText("Goedgekeurd")).toBeDefined();
   expect(within(row).getByText("€1.250,00")).toBeDefined();
   expect(screen.getByText("Afgewezen")).toBeDefined();
+  const handlerRow = screen
+    .getByRole("link", { name: "CLM-1005" })
+    .closest("tr");
+  if (!handlerRow) throw new Error("no row");
+  expect(within(handlerRow).getByText("Voor behandelaar")).toBeDefined();
+  expect(
+    await screen.findByText("De agent heeft de wachtrij nog niet gedraaid."),
+  ).toBeDefined();
 
   const counts = within(
     screen.getByRole("list", { name: "Claims per status" }),
@@ -46,6 +56,7 @@ it("shows the queue with each claim's status and the counts", async () => {
     "In behandeling",
     "Wacht op akkoord",
     "Besloten",
+    "Voor behandelaar",
   ]) {
     expect(counts.getByText(label).nextSibling?.textContent).toBe("1");
   }

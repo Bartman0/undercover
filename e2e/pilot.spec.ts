@@ -82,4 +82,5 @@ test("the instructions page shows the agent's instructions", async ({
     page.getByRole("heading", { name: "Instructies van de agent" }),
   ).toBeVisible();
   await expect(page.getByText(/How to work a claim/u)).toBeVisible();
+  await expect(page.getByText(/How to run the queue/u)).toBeVisible();
 });

@@ -136,13 +136,13 @@ Add `run_queue(cap, queue_llm, claim_llm)`: it sends claims an interrupted run l
 
 The queue page gets a to-do list panel for the current run: when it started, the cap, each item with a status chip (Te doen, Bezig, Klaar, Voor behandelaar) and the summary once the run has finished. It refreshes with the queue. `for_handler` gets its own status chip and count. The claim page gets a panel of the sections the agent read, and shows `read` and `error` steps in the timeline. The instructions page shows both sets of instructions, read only.
 
-- [ ] Vitest: the to-do panel renders the items and statuses from a mocked `get_current_run`, shows the summary when the run is finished, and shows a short message when there is no run yet
-- [ ] Vitest: the queue counts and labels `for_handler` claims as "Voor behandelaar"
-- [ ] Vitest: the claim page lists the sections read, and shows `error` steps
-- [ ] Vitest: the instructions page shows the queue instructions and the claim instructions, with no editable field
-- [ ] E2E: a run with a to-do list posted through the API shows on the queue page, and updates when the list is rewritten
-- [ ] E2E: a claim with a `read` step posted through the API lists that section on its page
-- [ ] `npm run check:ts` passes, with strict TypeScript and no `any`
+- [x] Vitest: the to-do panel renders the items and statuses from a mocked `get_current_run`, shows the summary when the run is finished, and shows a short message when there is no run yet
+- [x] Vitest: the queue counts and labels `for_handler` claims as "Voor behandelaar"
+- [x] Vitest: the claim page lists the sections read, and shows `error` steps
+- [x] Vitest: the instructions page shows the queue instructions and the claim instructions, with no editable field
+- [x] E2E: a run with a to-do list posted through the API shows on the queue page, and updates when the list is rewritten
+- [x] E2E: a claim with a `read` step posted through the API lists that section on its page
+- [x] `npm run check:ts` passes, with strict TypeScript and no `any`
 
 ### Phase 6: Live run and the docs
 

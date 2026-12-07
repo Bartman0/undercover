@@ -1,4 +1,4 @@
-import type { Decision, Status, Step } from "./api";
+import type { Decision, Status, Step, TodoStatus } from "./api";
 
 const euro = new Intl.NumberFormat("nl-NL", {
   style: "currency",
@@ -29,6 +29,7 @@ export const STATUSES: Status[] = [
   "in_progress",
   "awaiting_signoff",
   "decided",
+  "for_handler",
 ];
 
 export const statusLabels: Record<Status, string> = {
@@ -36,6 +37,14 @@ export const statusLabels: Record<Status, string> = {
   in_progress: "In behandeling",
   awaiting_signoff: "Wacht op akkoord",
   decided: "Besloten",
+  for_handler: "Voor behandelaar",
+};
+
+export const todoLabels: Record<TodoStatus, string> = {
+  to_do: "Te doen",
+  in_progress: "Bezig",
+  done: "Klaar",
+  for_handler: "Voor behandelaar",
 };
 
 export const decisionLabels: Record<Decision, string> = {
@@ -48,6 +57,8 @@ export const stepLabels: Record<Step["kind"], string> = {
   message: "Bericht",
   tool_call: "Actie",
   tool_result: "Resultaat",
+  read: "Gelezen",
+  error: "Fout",
 };
 
 const claimTypes: Record<string, string> = {

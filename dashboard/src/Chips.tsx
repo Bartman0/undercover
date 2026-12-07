@@ -1,5 +1,5 @@
-import type { Decision, Status } from "./api";
-import { decisionLabels, statusLabels } from "./format";
+import type { Decision, Status, TodoStatus } from "./api";
+import { decisionLabels, statusLabels, todoLabels } from "./format";
 
 export function StatusChip({ status }: Readonly<{ status: Status }>) {
   return (
@@ -13,4 +13,8 @@ export function DecisionChip({ decision }: Readonly<{ decision: Decision }>) {
       {decisionLabels[decision]}
     </span>
   );
+}
+
+export function TodoChip({ status }: Readonly<{ status: TodoStatus }>) {
+  return <span className={`chip todo-${status}`}>{todoLabels[status]}</span>;
 }

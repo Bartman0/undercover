@@ -12,6 +12,7 @@ afterEach(() => {
 it("routes between the queue, a claim and the instructions", async () => {
   mockApi({
     "GET /api/claims": [summary()],
+    "GET /api/runs/current": null,
     "GET /api/instructions": {
       queue: "# Running the queue\n\nWork the queue.",
       claim: "# Working a claim\n\nWork the claim.",

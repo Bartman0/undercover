@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ClaimPage } from "./ClaimPage";
 import { claim, claimRoutes, mockApi, step } from "./testing";
@@ -104,4 +110,34 @@ it("lets a handler sign off a payout over the limit", async () => {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ handler_id: "HND-02" }),
   });
+});
+
+it("lists the sections the agent read and shows its errors", async () => {
+  mockApi(
+    claimRoutes(claim({ status: "for_handler", failures: 2 }), [
+      step(1, "read", "Claims manual 9. Repeat claims\n\nA third claim..."),
+      step(2, "read", "Policy wording 3. Trip Delay\n\nWe pay when..."),
+      step(3, "read", "Claims manual 9. Repeat claims\n\nA third claim..."),
+      step(4, "error", "TimeoutError: the provider timed out"),
+    ]),
+  );
+  render(<ClaimPage claimId="CLM-1001" />);
+  const read = within(
+    await screen.findByRole("list", { name: "Gelezen secties" }),
+  );
+  expect(read.getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+    "Claims manual 9. Repeat claims",
+    "Policy wording 3. Trip Delay",
+  ]);
+  expect(
+    screen.getAllByText("Policy wording 3. Trip Delay", {
+      selector: "summary",
+    }),
+  ).toHaveLength(1);
+  expect(
+    screen.getByText("TimeoutError: the provider timed out"),
+  ).toBeDefined();
+  expect(screen.getByText("Fout")).toBeDefined();
+  expect(screen.getByText(/Een behandelaar neemt hem over/u)).toBeDefined();
+  expect(screen.getAllByText("Voor behandelaar")).toHaveLength(1);
 });

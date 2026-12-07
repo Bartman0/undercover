@@ -35,6 +35,7 @@ export function ClaimPage({ claimId }: Readonly<{ claimId: string }>) {
         </div>
         <div>
           <DecisionPanel claim={c} onSignedOff={claim.setData} />
+          <ReadPanel steps={steps.data ?? []} />
           <StepsPanel steps={steps.data ?? []} />
         </div>
       </div>
@@ -184,7 +185,11 @@ function DecisionPanel({
           )}
         </>
       ) : (
-        <p className="muted">Nog geen besluit.</p>
+        <p className="muted">
+          {claim.status === "for_handler"
+            ? "De agent kon deze claim twee keer niet afhandelen. Een behandelaar neemt hem over."
+            : "Nog geen besluit."}
+        </p>
       )}
       {claim.status === "awaiting_signoff" && handlers && (
         <SignOff
@@ -237,6 +242,50 @@ function SignOff({
   );
 }
 
+function firstLine(text: string): string {
+  return text.split("\n")[0] ?? text;
+}
+
+function ReadPanel({ steps }: Readonly<{ steps: Step[] }>) {
+  const read = [
+    ...new Set(
+      steps.filter((s) => s.kind === "read").map((s) => firstLine(s.text)),
+    ),
+  ];
+  return (
+    <section className="panel">
+      <h2>Gelezen in voorwaarden en handboek</h2>
+      {read.length === 0 ? (
+        <p className="muted">De agent heeft nog niets opgezocht.</p>
+      ) : (
+        <ul className="reads" aria-label="Gelezen secties">
+          {read.map((title) => (
+            <li key={title}>{title}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function StepText({ step }: Readonly<{ step: Step }>) {
+  if (step.kind === "tool_result" || step.kind === "read") {
+    const title =
+      step.kind === "read" ? firstLine(step.text) : step.text.split(":")[0];
+    return (
+      <details>
+        <summary className="mono">{title}</summary>
+        <pre>{step.text}</pre>
+      </details>
+    );
+  }
+  return (
+    <p className={step.kind === "tool_call" ? "mono" : undefined}>
+      {step.text}
+    </p>
+  );
+}
+
 function StepsPanel({ steps }: Readonly<{ steps: Step[] }>) {
   return (
     <section className="panel">
@@ -249,16 +298,7 @@ function StepsPanel({ steps }: Readonly<{ steps: Step[] }>) {
             <li key={step.step_id} className={`step ${step.kind}`}>
               <span className="step-kind">{stepLabels[step.kind]}</span>{" "}
               <time className="mono">{time(step.created_at)}</time>
-              {step.kind === "tool_result" ? (
-                <details>
-                  <summary className="mono">{step.text.split(":")[0]}</summary>
-                  <pre>{step.text}</pre>
-                </details>
-              ) : (
-                <p className={step.kind === "tool_call" ? "mono" : undefined}>
-                  {step.text}
-                </p>
-              )}
+              <StepText step={step} />
             </li>
           ))}
         </ol>

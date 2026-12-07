@@ -1,4 +1,5 @@
-export type Status = "waiting" | "in_progress" | "awaiting_signoff" | "decided";
+export type Status =
+  "waiting" | "in_progress" | "awaiting_signoff" | "decided" | "for_handler";
 export type Decision = "approve" | "decline" | "refer";
 
 export interface ClaimState {
@@ -9,6 +10,7 @@ export interface ClaimState {
   policy_section: string | null;
   signed_off_by: string | null;
   paid_amount: number | null;
+  failures: number;
 }
 
 export interface ClaimSummary extends ClaimState {
@@ -78,9 +80,25 @@ export interface ClaimHistory {
 
 export interface Step {
   step_id: number;
-  kind: "message" | "tool_call" | "tool_result";
+  kind: "message" | "tool_call" | "tool_result" | "read" | "error";
   text: string;
   created_at: string;
+}
+
+export type TodoStatus = "to_do" | "in_progress" | "done" | "for_handler";
+
+export interface Todo {
+  content: string;
+  status: TodoStatus;
+}
+
+export interface Run {
+  run_id: number;
+  cap: number;
+  started_at: string;
+  finished_at: string | null;
+  summary: string | null;
+  todos: Todo[];
 }
 
 export interface Handler {

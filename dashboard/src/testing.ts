@@ -25,6 +25,7 @@ const state = {
   policy_section: null,
   signed_off_by: null,
   paid_amount: null,
+  failures: 0,
 } as const;
 
 export function summary(overrides: Partial<ClaimSummary> = {}): ClaimSummary {
